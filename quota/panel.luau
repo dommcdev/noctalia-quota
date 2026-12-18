@@ -44,25 +44,19 @@ local function render()
   end
   local checked = noctalia.state.get("checked")
   local busy = noctalia.state.get("refreshing")
-  local remaining = math.max(0, (checked or 0) + 60 - os.time())
   local status = "Refreshing…"
   if not busy and checked then
     status = "Last checked " .. noctalia.formatTime("{:%-I:%M %p}", checked)
   end
   table.insert(sections, ui.row({align = "center", justify = "end", gap = 6}, {
     ui.label({text = status, fontSize = 12, color = "on_surface/0.6"}),
-    (busy or remaining > 0) and ui.label({
-      text = busy and "…" or remaining .. "s", fontSize = 12, color = "on_surface/0.6",
-      width = 28, height = 28, textAlign = "center",
-    }) or ui.button({
+    ui.button({
       glyph = "refresh", glyphSize = 16, variant = "ghost", width = 28, height = 28,
-      onClick = "refresh", tooltip = "Refresh usage",
+      enabled = not busy, onClick = "refresh", tooltip = "Refresh usage",
     }),
   }))
   panel.render(ui.column({gap = 14, paddingV = 6, align = "stretch"}, sections))
-  panel.setWantsSecondTicks(not busy and remaining > 0)
 end
 
-update = render
 onOpen = render
 noctalia.state.watch("refreshing", render)

@@ -15,7 +15,7 @@ Add **Usage quota** to your bar in Noctalia settings. You can change the default
 
 - Hover for percentages.
 - Click for the full panel.
-- Click the refresh button or right-click the bar icon to check again. Usage refreshes automatically every five minutes and on wake. All checks share a one-minute cooldown.
+- Click the refresh button or right-click the bar icon to check immediately. Automatic checks run every five minutes and on wake, unless usage was checked in the last minute.
 
 ## Terminal
 

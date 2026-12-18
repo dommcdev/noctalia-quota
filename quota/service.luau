@@ -8,8 +8,8 @@ local function finish(providers)
   noctalia.state.set("refreshing", false)
 end
 
-function update()
-  if busy or os.time() - (noctalia.state.get("checked") or 0) < 60 then return end
+local function refresh()
+  if busy then return end
   busy = true
   noctalia.state.set("refreshing", true)
   local started = noctalia.runAsync({"python3", noctalia.pluginDir() .. "/quota", "--json"}, function(result)
@@ -18,7 +18,11 @@ function update()
   if not started then finish(nil) end
 end
 
+function update()
+  if os.time() - (noctalia.state.get("checked") or 0) >= 60 then refresh() end
+end
+
 noctalia.setUpdateInterval(300000)
-noctalia.state.watch("refresh", update)
+noctalia.state.watch("refresh", refresh)
 onResume = update
 update()
