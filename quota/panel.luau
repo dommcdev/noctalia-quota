@@ -1,8 +1,8 @@
 local function limit(row)
   local session = row.window <= 18000
   local name = session and "Session" or row.window <= 604800 and "Weekly" or "Monthly"
-  local format = session and "{:%-I:%M %p}" or "{:%b %-d, %-I:%M %p}"
-  local reset = row.reset and noctalia.formatTime(format, row.reset) or "—"
+  local format = session and "{:%-I:%M%p}" or "{:%a %-I:%M%p}"
+  local reset = row.reset and noctalia.formatTime(format, row.reset):gsub("[AP]M$", string.lower) or "—"
   local pace = row.reset and math.clamp(1 - (row.reset - os.time()) / row.window, 0, 1)
   local color = session and "#F6BD60" or "#78ACFF"
   if row.used >= 100 then color = "#EF5350" end
@@ -44,26 +44,25 @@ local function render()
   end
   local checked = noctalia.state.get("checked")
   local busy = noctalia.state.get("refreshing")
-  local cooling = checked and os.time() - checked < 60
+  local remaining = math.max(0, (checked or 0) + 60 - os.time())
   local status = "Refreshing…"
   if not busy and checked then
     status = "Last checked " .. noctalia.formatTime("{:%-I:%M %p}", checked)
   end
   table.insert(sections, ui.row({align = "center", justify = "end", gap = 6}, {
     ui.label({text = status, fontSize = 12, color = "on_surface/0.6"}),
-    ui.button({
-      glyph = "refresh", glyphSize = 15, variant = "ghost", width = 26, height = 26,
-      enabled = not busy and not cooling, onClick = "refresh",
-      tooltip = cooling and "One refresh per minute" or "Refresh usage",
+    (busy or remaining > 0) and ui.label({
+      text = busy and "…" or remaining .. "s", fontSize = 12, color = "on_surface/0.6",
+      width = 28, height = 28, textAlign = "center",
+    }) or ui.button({
+      glyph = "refresh", glyphSize = 16, variant = "ghost", width = 28, height = 28,
+      onClick = "refresh", tooltip = "Refresh usage",
     }),
   }))
   panel.render(ui.column({gap = 14, paddingV = 6, align = "stretch"}, sections))
-  panel.setWantsSecondTicks(cooling == true)
+  panel.setWantsSecondTicks(not busy and remaining > 0)
 end
 
-function update()
-  if os.time() - noctalia.state.get("checked") >= 60 then render() end
-end
-
+update = render
 onOpen = render
 noctalia.state.watch("refreshing", render)

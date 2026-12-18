@@ -16,10 +16,6 @@ local function render(providers)
   barWidget.setTooltip(tooltip)
 end
 
-function onClick()
-  noctalia.togglePanel("dominic/quota:details")
-end
-
 function onRightClick()
   noctalia.state.set("refresh", noctalia.nowMs())
 end

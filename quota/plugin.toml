@@ -2,7 +2,7 @@ id = "dominic/quota"
 author = "dominic"
 name = "Usage quota"
 description = "Session and weekly quotas for Antigravity, Claude and Codex"
-version = "1.0.0"
+version = "1.0.1"
 plugin_api = 48
 icon = "sparkles"
 
@@ -13,6 +13,9 @@ entry = "service.luau"
 [[widget]]
 id = "quota"
 entry = "widget.luau"
+
+[widget.actions]
+left = "panel-toggle dominic/quota:details"
 
 [[widget.setting]]
 key = "glyph"
