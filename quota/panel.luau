@@ -16,7 +16,11 @@ local function limit(row)
   })
 end
 
-function onOpen()
+function refresh()
+  noctalia.state.set("refresh", noctalia.nowMs())
+end
+
+local function render()
   local providers = noctalia.state.get("usage")
   local sections = {}
   for _, provider in ipairs(providers or {}) do
@@ -38,7 +42,28 @@ function onOpen()
   if #sections == 0 then
     table.insert(sections, ui.label({text = providers and "Usage unavailable" or "Checking usage…"}))
   end
+  local checked = noctalia.state.get("checked")
+  local busy = noctalia.state.get("refreshing")
+  local cooling = checked and os.time() - checked < 60
+  local status = "Refreshing…"
+  if not busy and checked then
+    status = "Last checked " .. noctalia.formatTime("{:%-I:%M %p}", checked)
+  end
+  table.insert(sections, ui.row({align = "center", justify = "end", gap = 6}, {
+    ui.label({text = status, fontSize = 12, color = "on_surface/0.6"}),
+    ui.button({
+      glyph = "refresh", glyphSize = 15, variant = "ghost", width = 26, height = 26,
+      enabled = not busy and not cooling, onClick = "refresh",
+      tooltip = cooling and "One refresh per minute" or "Refresh usage",
+    }),
+  }))
   panel.render(ui.column({gap = 14, paddingV = 6, align = "stretch"}, sections))
+  panel.setWantsSecondTicks(cooling == true)
 end
 
-noctalia.state.watch("usage", onOpen)
+function update()
+  if os.time() - noctalia.state.get("checked") >= 60 then render() end
+end
+
+onOpen = render
+noctalia.state.watch("refreshing", render)
