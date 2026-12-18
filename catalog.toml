@@ -1,0 +1,8 @@
+[[plugin]]
+id = "dominic/quota"
+author = "dominic"
+name = "Usage quota"
+description = "Session and weekly quotas for Antigravity, Claude and Codex"
+version = "1.0.0"
+plugin_api = 48
+icon = "sparkles"

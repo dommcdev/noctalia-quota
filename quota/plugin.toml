@@ -1,0 +1,30 @@
+id = "dominic/quota"
+author = "dominic"
+name = "Usage quota"
+description = "Session and weekly quotas for Antigravity, Claude and Codex"
+version = "1.0.0"
+plugin_api = 48
+icon = "sparkles"
+
+[[service]]
+id = "usage"
+entry = "service.luau"
+
+[[widget]]
+id = "quota"
+entry = "widget.luau"
+
+[[widget.setting]]
+key = "glyph"
+type = "glyph"
+label_key = "glyph"
+default = "sparkles"
+
+[[panel]]
+id = "details"
+entry = "panel.luau"
+width = 480
+height = "content"
+max_height = 460
+placement = "attached"
+open_near_click = true
