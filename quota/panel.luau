@@ -1,7 +1,7 @@
 local function limit(row)
   local session = row.window <= 18000
   local name = session and "Session" or row.window <= 604800 and "Weekly" or "Monthly"
-  local format = session and "{:%-I:%M%p}" or "{:%a %-I:%M%p}"
+  local format = session and "{:%-I:%M%p}" or row.window <= 604800 and "{:%a %-I:%M%p}" or "{:%b %-d}"
   local reset = row.reset and noctalia.formatTime(format, row.reset):gsub("[AP]M$", string.lower) or "—"
   local pace = row.reset and math.clamp(1 - (row.reset - os.time()) / row.window, 0, 1)
   local color = session and "#F6BD60" or "#78ACFF"
